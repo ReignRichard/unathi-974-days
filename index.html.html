@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Baby</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+
+/* ===== Global Reset ===== */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  font-family: 'Inter', sans-serif;
+  background: radial-gradient(circle at 20% 30%, #3b0764, #1e0a33 70%);
+  color: #f5e9ff;
+  overflow-x: hidden;
+}
+
+/* ===== Soft Animated Light ===== */
+body::before {
+  content: "";
+  position: fixed;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(192,132,252,0.15), transparent 70%);
+  animation: moveLight 14s infinite alternate ease-in-out;
+  z-index: 0;
+}
+
+@keyframes moveLight {
+  from { transform: translate(-150px, -100px); }
+  to { transform: translate(200px, 150px); }
+}
+
+/* ===== Card ===== */
+.card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  padding: 40px 30px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  text-align: center;
+  animation: fadeInCard 1.5s ease forwards;
+}
+
+/* Blur fallback */
+@supports (backdrop-filter: blur(10px)) {
+  .card {
+    backdrop-filter: blur(18px);
+  }
+}
+
+@keyframes fadeInCard {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(24px, 5vw, 32px);
+  margin-bottom: 10px;
+  color: #e9d5ff;
+}
+
+.question {
+  margin-top: 25px;
+  font-size: 14px;
+  opacity: 0.85;
+}
+
+input {
+  margin-top: 10px;
+  padding: 12px;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(233,213,255,0.5);
+  color: #fff;
+  font-size: 15px;
+  text-align: center;
+  outline: none;
+}
+
+input:focus {
+  border-bottom: 1px solid #d8b4fe;
+}
+
+button {
+  margin-top: 30px;
+  padding: 12px 30px;
+  background: linear-gradient(90deg, #7e22ce, #a855f7);
+  border: none;
+  border-radius: 30px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 25px rgba(168,85,247,0.4);
+}
+
+#error {
+  margin-top: 15px;
+  font-size: 13px;
+  color: #fca5a5;
+}
+
+.letter {
+  display: none;
+  opacity: 0;
+  animation: fadeInLetter 2s ease forwards;
+}
+
+@keyframes fadeInLetter {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.letter p {
+  margin-top: 16px;
+  line-height: 1.6;
+  font-size: 15px;
+  opacity: 0;
+  animation: fadeParagraph 1.2s ease forwards;
+}
+
+.letter p:nth-child(2) { animation-delay: 0.6s; }
+.letter p:nth-child(3) { animation-delay: 1.2s; }
+
+@keyframes fadeParagraph {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.signature {
+  margin-top: 30px;
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  letter-spacing: 2px;
+  opacity: 0;
+  animation: fadeParagraph 1.2s ease forwards;
+  animation-delay: 1.8s;
+}
+
+.fade-out {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+</style>
+</head>
+<body>
+
+<div class="card" id="quizCard">
+  <h1>Hey Baby</h1>
+
+  <div class="question">When did our forever begin?</div>
+  <input type="text" id="dateInput" placeholder="dd/mm/yyyy">
+
+  <div class="question">How many days have we been together?</div>
+  <input type="number" id="daysInput" placeholder="Enter number">
+
+  <button onclick="checkAnswers()">Unlock</button>
+  <div id="error"></div>
+</div>
+
+<div class="card letter" id="loveLetter">
+  <h1>Sthandwa Sam</h1>
+
+  <p>
+    firstly I want to let you know that between you and me,
+    none of us understands how much I love you mama.
+  </p>
+
+  <p>
+    Ulikhaya kimi and most importantly,
+    Ngifisa kuba nawe kuze kube phakade,
+    ngoba wena Uyinjabulo yami.
+  </p>
+
+  <p>
+    And hey, you're very beautiful nana Mncwaaa.
+  </p>
+
+  <div class="signature">Stink.</div>
+</div>
+
+<script>
+
+/* Flexible Date Parser */
+function parseDate(input) {
+  input = input.trim().toLowerCase();
+
+  // Remove commas
+  input = input.replace(/,/g, "");
+
+  // Try numeric formats
+  const numericMatch = input.match(/(\d{1,2})\D?(\d{1,2})\D?(\d{4})/);
+  if (numericMatch) {
+    return new Date(numericMatch[3], numericMatch[2]-1, numericMatch[1]);
+  }
+
+  // Try textual month format
+  const date = new Date(input);
+  if (!isNaN(date)) return date;
+
+  return null;
+}
+
+function checkAnswers() {
+  const correctDate = new Date(2023, 5, 17); // Month is 0-based (June = 5)
+  const correctDays = 974;
+
+  const inputDate = parseDate(document.getElementById("dateInput").value);
+  const inputDays = parseInt(document.getElementById("daysInput").value);
+
+  if (
+    inputDate &&
+    inputDate.getDate() === correctDate.getDate() &&
+    inputDate.getMonth() === correctDate.getMonth() &&
+    inputDate.getFullYear() === correctDate.getFullYear() &&
+    inputDays === correctDays
+  ) {
+    const card = document.getElementById("quizCard");
+    card.classList.add("fade-out");
+
+    setTimeout(() => {
+      card.style.display = "none";
+      document.getElementById("loveLetter").style.display = "block";
+    }, 1200);
+
+  } else {
+    document.getElementById("error").innerText =
+      "No nana that's incorrect try again.";
+  }
+}
+
+/* Enter key support */
+document.addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
+    checkAnswers();
+  }
+});
+
+</script>
+
+</body>
+</html>
